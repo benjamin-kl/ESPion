@@ -257,6 +257,18 @@ void wifi_transmit_frame_n_times_task(void* pvParameters) {
     std::memcpy(packet + 10, &cfg->mac_src, 6);
     std::memcpy(packet + 16, &cfg->mac_src, 6); // BSSID typically SA in ad-hoc/monitor or a specific AP
 
+    if (cfg->start_at_us != 0) {
+        uint64_t now = get_time();
+        if (cfg->start_at_us > now + 60ULL * 1000000ULL) {
+            ESP_LOGE("TX", "start_at_us is more than 60s in the future — clock sync likely invalid, aborting transmission");
+            vTaskDelete(NULL);
+            return;
+        }
+        while (get_time() < cfg->start_at_us) {
+            taskYIELD();
+        }
+    }
+
     for (int i = 0; i < cfg->n_reps; ++i) {
         // Check if the global mode is still ActiveFREE before each transmission
         if (cfg.mode != CsiLoggerConfig::OperatingMode::ActiveFREE) break;
@@ -394,10 +406,11 @@ extern "C" void app_main(void) {
         case WifiTransmitCustomFrame: {
             // static to keep in mem for task
             static n_transmit_task_config ntt_cfg;
-            std::memcpy(&ntt_cfg.mac_dst,  commandData + 0,  6);
-            std::memcpy(&ntt_cfg.mac_src,  commandData + 6,  6);
-            std::memcpy(&ntt_cfg.n_reps,   commandData + 12, 4);
-            std::memcpy(&ntt_cfg.pause_ms, commandData + 16, 4);
+            std::memcpy(&ntt_cfg.mac_dst,     commandData + 0,  6);
+            std::memcpy(&ntt_cfg.mac_src,     commandData + 6,  6);
+            std::memcpy(&ntt_cfg.n_reps,      commandData + 12, 4);
+            std::memcpy(&ntt_cfg.pause_ms,    commandData + 16, 4);
+            std::memcpy(&ntt_cfg.start_at_us, commandData + 20, 8);
 
             if (xTaskCreate(&wifi_transmit_frame_n_times_task, "customTxBurst", 4096, &ntt_cfg, tskIDLE_PRIORITY + 3, NULL) != pdPASS) {
                 delete ntt_cfg; // Clean up memory if task creation fails

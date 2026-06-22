@@ -96,4 +96,5 @@ struct n_transmit_task_config {
     int pause_ms;
     std::array<uint8_t,6> mac_dst;
     std::array<uint8_t,6> mac_src;
+    uint64_t start_at_us;  // epoch microseconds; 0 = transmit immediately
 };

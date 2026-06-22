@@ -44,7 +44,7 @@ COMMAND REFERENCE
 | 0x06 | ApplyDeviceConfig       | mode (1); wifi bw (1); abv/blw (1); manu(1)| Changes the ESP's operating mode (Passive/ActiveAP/ActiveSTA/Transmit)      |
 | 0x07 | PauseWifiTransmit       | n/a                                        | Pauses Wi-Fi transmission in mode 1 (ActiveFREE)                            |
 | 0x08 | UnpauseWifiTransmit     | n/a                                        | Resumes Wi-Fi transmission in mode 1 (ActiveFREE)                           |
-| 0x09 | WifiTransmitCustomFrame | dst (6), src (6), n (4), pause (4)         | Transmits a custom frame 'n' times with 'pause' milliseconds in between     |
+| 0x09 | WifiTransmitCustomFrame | dst (6), src (6), n (4), pause (4), start_at_us (8) | Transmits a custom frame 'n' times with 'pause' ms in between; start_at_us=0 means immediately |
 */
 
 
